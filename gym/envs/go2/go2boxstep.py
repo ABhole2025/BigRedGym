@@ -278,30 +278,6 @@ class Go2BoxStep(Go2):
         missing = self.scheduled_stance & ~self._detect_foot_contact()
         return (~missing.any(dim=1)).float()
 
-    def _reward_planted_foot_lift(self):
-        """Penalize each foot scheduled as stance that is off the ground (0 to -4).
-
-        Per foot, unlike the all-or-nothing support reward (PR review: keep the
-        stance feet down until the swing feet land). Run Nov29_21-17-16_ had
-        planted feet off the ground 17 % of the time they should be down.
-        """
-        lifted = self.scheduled_stance & ~self._detect_foot_contact()
-        return -lifted.sum(dim=1).float()
-
-    def _reward_swing_height(self):
-        """Penalize feet rising above the swing clearance plus a margin.
-
-        Squared excess in units of the margin, summed over the four feet. Run
-        Nov29_21-17-16_ lifted its feet 10-13 cm against a 6 cm reference.
-        """
-        settings = self.cfg.boxstep
-        foot_clearance = (
-            self._rigid_body_pos[:, self.feet_indices, 2] - settings.foot_radius_m
-        )
-        limit = settings.swing_clearance_m + settings.swing_height_margin_m
-        excess = torch.clamp(foot_clearance - limit, min=0.0)
-        return -torch.sum(torch.square(excess / settings.swing_height_margin_m), dim=1)
-
     def _reward_swing_contact(self):
         """Penalize load carried by feet scheduled as swing."""
         scheduled_swing = (~self.scheduled_stance).float()

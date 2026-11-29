@@ -31,10 +31,6 @@ class Go2BoxStepCfg(Go2Cfg):
         swing_fraction = 0.2 * 70.0 / 60.0
         standing_height_m = STANDING_HEIGHT_M  # h
         swing_clearance_m = 0.06  # g_c
-        foot_radius_m = FOOT_RADIUS_M
-        # Provisional: feet may rise this far above g_c before swing_height
-        # penalizes them [m] (limit 8 cm above the ground).
-        swing_height_margin_m = 0.02
         # Provisional starting value (not decided by the user): width of the
         # exp(-|v_ref - v|^2 / width^2) body-velocity reward [m/s]. Reference
         # peak speed is about 1 m/s at d = 0.25 m, so 0.3 m/s is tighter than
@@ -163,12 +159,6 @@ class Go2BoxStepRunnerCfg(Go2RunnerCfg):
                 # Raised from 0.5: run Nov13_18-25-51_ hopped after each step, all
                 # four feet off the ground 15 % of the time they should be down.
                 extra_touchdowns = 2.0
-                # Run Nov29_21-17-16_ hopped and looked uncontrolled. Measured on it:
-                # planted feet off the ground cost 0.58 per step at weight 1, feet
-                # above 8 cm cost 2.8. Provisional weights; the reference alone
-                # costs 0.31 and 0.
-                planted_foot_lift = 2.0
-                swing_height = 0.5
                 # Raised from 0.1: run Nov13_01-51-32_ overrode the reference by
                 # over 1 rad per joint and crouched with one leg tucked up.
                 correction_size = 2.0
