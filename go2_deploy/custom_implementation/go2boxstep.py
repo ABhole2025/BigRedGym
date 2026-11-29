@@ -10,8 +10,10 @@ Team: James Thomforde (jht224), Max Kinder (dmk299), Abha Bhole (ab2792).
 
 Notes for course staff
 ----------------------
-- Task: go2boxstep. Train for 1000 iterations
-  (``uv run --frozen scripts/train.py --task=go2boxstep --headless``).
+- Task: go2boxstep. Please use our log folder Nov29_21-17-16_ (model_1000.pt
+  and its files/gym/envs snapshot) rather than retraining. It was trained for
+  1000 iterations (``uv run --frozen scripts/train.py --task=go2boxstep
+  --headless``).
 - Beat clock: starts when the controller enters CUSTOM_CTRL (press "c" / A on
   beat 1 of the music) and runs at TEMPO_BPM. Before that it holds beat 1, so
   the reference is the standing pose.
@@ -22,9 +24,16 @@ Notes for course staff
   reference into ``cfg.default_dof_pos`` every control step. For the same reason
   ``dof_pos_obs`` is overridden to the raw joint angles (training observes
   q - 0).
-- **PD gains differ.** Training uses kp = 20, kd = 0.5 (randomized +/-10 % and
-  +/-20 %); DeployConfig defaults to kp = 30, kd = 2. Please run at kp = 20,
-  kd = 0.5 if possible.
+- **PD gains differ.** We trained with the Go2Cfg default, kp = 20, kd = 0.5
+  (randomized +/-10 % and +/-20 %); DeployConfig defaults to kp = 30, kd = 2.
+  We would prefer kp = 20, kd = 0.5. In simulation (8 robots, four boxes) the
+  policy also handled kp = 30, kd = 2: no falls, near-full steps, every hold
+  beat stable, but more hopping (all four feet off the ground on 17 % of
+  moving beats instead of 10 %). Raising kp alone (30 / 0.5) was worse: more
+  hopping and one of 8 robots fell, so please change kp and kd together. We
+  did not retrain at 30 / 2 because at our 100 Hz training physics step,
+  kd = 2 makes the simulated legs oscillate numerically; the 30 / 2 check above
+  used a 500 Hz step.
 - **Action smoothing.** Training has none; DeployConfig applies an EMA
   (0.095 s). It smooths only the corrections, not the reference.
 """
